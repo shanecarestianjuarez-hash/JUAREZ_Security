@@ -1,4 +1,4 @@
-﻿-- FarmFresh Proto 1 (basic schema)
+﻿-- FarmFresh Proto 2 (designed prototype, basic schema)
 CREATE DATABASE IF NOT EXISTS farmfresh_db;
 USE farmfresh_db;
 
@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
     full_name VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
     phone VARCHAR(30) NOT NULL,
-    user_type VARCHAR(20) NOT NULL, -- 'Customer' or 'Farmer'
+    user_type VARCHAR(20) NOT NULL,
     password VARCHAR(255) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

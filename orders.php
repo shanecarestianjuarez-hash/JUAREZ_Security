@@ -1,53 +1,80 @@
-﻿<?php
+<?php
 session_start();
 require_once "db.php";
 require_once "includes/auth.php";
 require_type("Customer");
 
 $customerId = current_user_id();
-$orders = $conn->prepare("SELECT order_id, total_amount, delivery_address, notes, created_at FROM orders WHERE customer_id = ? ORDER BY created_at DESC");
-$orders->bind_param("i", $customerId);
-$orders->execute();
-$ordersRes = $orders->get_result();
+$orders = $conn->query(
+    "SELECT * FROM orders WHERE customer_id = " . (int)$customerId . " ORDER BY created_at DESC"
+);
+
+$itemStmt = $conn->prepare("SELECT * FROM order_items WHERE order_id = ?");
 ?>
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>My Orders - FarmFresh</title><link rel="stylesheet" href="style.css"></head>
-<body>
-<?php include "includes/nav.php"; ?>
-<main style="max-width:1000px;margin:0 auto;font-family:Arial,sans-serif;padding:0 12px;">
-    <h1>My Orders</h1>
-    <?php if(isset($_SESSION['flash'])){ $f=$_SESSION['flash']; unset($_SESSION['flash']); echo '<p style="padding:8px;border:1px solid #999;">'.h($f['message']).'</p>'; } ?>
-    <?php if ($ordersRes->num_rows === 0): ?>
-        <p>No orders yet.</p>
-    <?php else: while ($o = $ordersRes->fetch_assoc()): ?>
-        <div style="border:1px solid #ccc;padding:10px;margin:12px 0;background:#fff;">
-            <strong>Order #<?php echo (int)$o["order_id"]; ?></strong>
-            &nbsp; | &nbsp; <?php echo h($o["created_at"]); ?>
-            &nbsp; | &nbsp; Total: <?php echo money($o["total_amount"]); ?>
-            <br><small>Deliver to: <?php echo h($o["delivery_address"]); ?><?php if($o["notes"]): ?> | Notes: <?php echo h($o["notes"]); ?><?php endif; ?></small>
-            <table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse;width:100%;margin-top:8px;">
-                <tr><th>Product</th><th>Farmer</th><th>Qty</th><th>Price</th><th>Subtotal</th><th>Status</th></tr>
-                <?php
-                $items = $conn->prepare("SELECT oi.product_name, oi.quantity, oi.price_each, oi.subtotal, oi.status, u.full_name AS farmer_name
-                    FROM order_items oi JOIN users u ON u.user_id = oi.farmer_id WHERE oi.order_id = ? ORDER BY oi.order_item_id");
-                $items->bind_param("i", $o["order_id"]);
-                $items->execute();
-                $ir = $items->get_result();
-                while ($it = $ir->fetch_assoc()): ?>
-                <tr>
-                    <td><?php echo h($it["product_name"]); ?></td>
-                    <td><?php echo h($it["farmer_name"]); ?></td>
-                    <td><?php echo (int)$it["quantity"]; ?></td>
-                    <td><?php echo money($it["price_each"]); ?></td>
-                    <td><?php echo money($it["subtotal"]); ?></td>
-                    <td><?php echo h($it["status"]); ?></td>
-                </tr>
-                <?php endwhile; $items->close(); ?>
-            </table>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - FarmFresh</title>
+    <link rel="stylesheet" href="dashboard.css?v=20261118b">
+</head>
+<body class="ff-page orders-page">
+<?php include "includes/sprite.php"; ?>
+<?php $active = "orders"; include "includes/nav_ff.php"; ?>
+
+<main class="ff-shell">
+    <section class="ff-pagehead">
+        <div>
+            <span class="ff-eyebrow"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-receipt"/></svg> Customer Orders</span>
+            <h1>My Orders</h1>
+            <p>Track every order you've placed, item by item.</p>
         </div>
-    <?php endwhile; endif; ?>
+        <div class="ff-pagehead-actions"><a class="ff-btn-ghost" href="marketplace.php"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-basket"/></svg> Order More</a></div>
+    </section>
+
+    <?php include "includes/flash.php"; ?>
+
+    <?php if ($orders->num_rows === 0): ?>
+        <section class="ff-panel ff-glass">
+            <div class="ff-empty">
+                <span class="ff-stat-icon"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg></span>
+                You haven't placed any orders yet.
+            </div>
+        </section>
+    <?php else: ?>
+        <?php while ($order = $orders->fetch_assoc()): ?>
+            <section class="ff-order ff-glass">
+                <div class="ff-order-head">
+                    <h3>Order #<?php echo (int)$order["order_id"]; ?><small><?php echo date("M j, Y g:i A", strtotime($order["created_at"])); ?></small></h3>
+                    <div class="ff-order-total"><?php echo money($order["total_amount"]); ?></div>
+                </div>
+                <div class="ff-order-addr">
+                    <svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>
+                    <span><?php echo h($order["delivery_address"]); ?><?php if ($order["notes"]): ?> &middot; <?php echo h($order["notes"]); ?><?php endif; ?></span>
+                </div>
+                <div class="ff-table-wrap">
+                <table class="ff-table">
+                    <tr><th>Product</th><th>Qty</th><th>Price</th><th>Subtotal</th><th>Status</th></tr>
+                    <?php
+                    $itemStmt->bind_param("i", $order["order_id"]);
+                    $itemStmt->execute();
+                    $items = $itemStmt->get_result();
+                    while ($item = $items->fetch_assoc()):
+                    ?>
+                        <tr>
+                            <td><?php echo h($item["product_name"]); ?></td>
+                            <td><?php echo (int)$item["quantity"]; ?></td>
+                            <td><?php echo money($item["price_each"]); ?></td>
+                            <td><?php echo money($item["subtotal"]); ?></td>
+                            <td><span class="status-pill status-<?php echo h($item["status"]); ?>"><?php echo h($item["status"]); ?></span></td>
+                        </tr>
+                    <?php endwhile; ?>
+                </table>
+                </div>
+            </section>
+        <?php endwhile; ?>
+    <?php endif; ?>
 </main>
 </body>
 </html>
-

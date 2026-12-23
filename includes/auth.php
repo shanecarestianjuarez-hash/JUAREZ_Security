@@ -6,7 +6,6 @@ function require_login() {
         exit;
     }
 }
-
 function require_type($type) {
     require_login();
     if ($_SESSION["user_type"] !== $type) {
@@ -14,7 +13,6 @@ function require_type($type) {
         exit;
     }
 }
-
 function current_user_id() { return $_SESSION["user_id"] ?? null; }
 function current_user_type() { return $_SESSION["user_type"] ?? null; }
 function current_user_name() { return $_SESSION["full_name"] ?? ""; }

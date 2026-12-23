@@ -1,22 +1,21 @@
-﻿FarmFresh Proto 1 (first working prototype)
-===========================================
-Goal: make the core marketplace flow work end-to-end with minimal code and plain UI.
+﻿FarmFresh Proto 2 (designed prototype)
+======================================
+Goal: same core flow as Proto 1, but with the FarmFresh UI/design applied.
 
 Included
-- Basic auth: register, login, logout, session guard (includes/auth.php)
-- Roles: Farmer and Customer
-- Farmer: add/edit/delete/list products, view/update order item statuses
-- Customer: browse marketplace, cart, checkout, order history
-- Database: 4 core tables only (users, products, orders, order_items)
+- FarmFresh branded login/register page (auth.css), landscape/crate visuals, Outfit font
+- Shared app design (dashboard.css) for dashboard + marketplace/cart/orders/farmer pages
+- Shared UI components: nav_ff.php, sprite.php icons, flash.php messages
+- Responsive layout for mobile
+- Core marketplace flow (same as Proto 1)
 
-Not included (added in later steps)
-- No FarmFresh branding/theme, no images/fonts
+Not included yet (added in final "insecurities")
 - No CAPTCHA, OTP/email verification, forgot-password
-- No lockout/IP blocking/idle timeout
-- No extra profile/security fields
+- No lockout/IP blocking/idle timeout policy
+- No security questions / extended profile fields
 
 Setup
-1. Put folder in C:\xampp\htdocs\farmfreshProto1
+1. Put folder in C:\xampp\htdocs\farmfreshProto2
 2. Start Apache + MySQL in XAMPP
 3. Import database.sql in phpMyAdmin
-4. Open http://localhost/farmfreshProto1/index.php
+4. Open http://localhost/farmfreshProto2/index.php
