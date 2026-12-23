@@ -1,0 +1,6 @@
+﻿body { font-family: Arial, sans-serif; background: #f7f7f7; color: #222; margin: 0; }
+a { color: #0a5; }
+input, select, textarea, button { font: inherit; padding: 6px; margin: 2px 0; }
+.container { background: #fff; padding: 16px; border: 1px solid #ddd; }
+table { background: #fff; }
+th { background: #eee; text-align: left; }
